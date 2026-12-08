@@ -1,0 +1,147 @@
+%YAML:1.0
+---
+# =============================================================================
+# Revopoint MetroX Stereo + RGB Calibration Template
+# =============================================================================
+# Default intrinsics/extrinsics below are populated from a factory Revopoint
+# MetroX calibration dump (`camparam.yaml` + `LC_RT.bin` + `Prgb.bin` +
+# `Distort.bin`) so synthetic testing works out of the box.
+#
+# For your specific unit:
+#   Option 1 (Recommended): Extract the scanner's factory calibration directly
+#     over USB via `metrox dump-calib -o config/` (copies `camparam.yaml` and
+#     `LC_RT.bin` / `Prgb.bin` / `Distort.bin` which `metrox_node` reads).
+#   Option 2: Re-calibrate with ROS 2 `camera_calibration` (`cameracalibrator`)
+#     and update the matrices below (set `frames_pre_rectified: false` if
+#     your calibration was computed on raw unrectified frames, and set
+#     `calibration_units: "m"` if `T` and `Q` are in meters).
+#
+# Hardware geometry note:
+#   The MetroX stereo IR cameras are stacked VERTICALLY (~145 mm Y baseline),
+#   meaning epipolar lines run vertically along image columns. Notice also
+#   Q[3,3] != 0: zero disparity (disp = 0) corresponds to Z ~= 320.1 mm, so
+#   disparities span both negative and positive values!
+# =============================================================================
+
+deviceID: "METROX_TEMPLATE"
+lastTime: "20241222093130"
+image_width: 1600
+image_height: 1200
+
+# Units for T, P1/P2 translation column, Q, and T_left_to_rgb ("mm" or "m").
+calibration_units: "mm"
+
+# Scale converting raw onboard depth_u16 pixels to meters (0.01 mm = 1e-5 m).
+depth_unit_scale_m: 0.00001
+
+# True when incoming stereo IR frames from the driver/ISP are already hardware-
+# rectified to match P1/P2/Q; false to apply cv::initUndistortRectifyMap + remap.
+frames_pre_rectified: true
+
+camera_matrix_left: !!opencv-matrix
+  rows: 3
+  cols: 3
+  dt: d
+  data: [ 2.0824107626358123e+03, 0., 8.1271504758747096e+02,
+          0., 2.0824107626358123e+03, 6.4452726105562010e+02,
+          0., 0., 1. ]
+
+dist_coeffs_left: !!opencv-matrix
+  rows: 5
+  cols: 1
+  dt: d
+  data: [ -5.7693880306599651e-02, 8.9091213353455587e-02,
+          -1.8519404437741688e-04, -2.8560133591898216e-04,
+          -1.8478486672088113e-02 ]
+
+camera_matrix_right: !!opencv-matrix
+  rows: 3
+  cols: 3
+  dt: d
+  data: [ 2.0928733365955131e+03, 0., 8.1140419126475410e+02,
+          0., 2.0928733365955131e+03, 6.4005572689709095e+02,
+          0., 0., 1. ]
+
+dist_coeffs_right: !!opencv-matrix
+  rows: 5
+  cols: 1
+  dt: d
+  data: [ -5.7252771417591934e-02, 8.2270634022144185e-02,
+          3.8865621320961286e-04, -1.7506208414019389e-04,
+          1.4240703484515609e-02 ]
+
+# Stereo rotation (Left -> Right)
+R: !!opencv-matrix
+  rows: 3
+  cols: 3
+  dt: d
+  data: [ 9.9992515664752646e-01,  8.7380604071379091e-03, -8.5631421651611202e-03,
+         -1.1461737872202536e-02,  9.1385867386792397e-01, -4.0587061086177240e-01,
+          4.2789798280045126e-03,  4.0593838263544452e-01,  9.1389043097898282e-01 ]
+
+# Stereo translation (Left -> Right, vertical ~145.1 mm baseline)
+T: !!opencv-matrix
+  rows: 3
+  cols: 1
+  dt: d
+  data: [ 7.6264902303689919e-01, 1.4511203363974744e+02, 3.1267638144781117e+01 ]
+
+# Rectified projection matrices (P1, P2) and disparity-to-depth matrix (Q)
+P1: !!opencv-matrix
+  rows: 3
+  cols: 4
+  dt: d
+  data: [ 2.0876420496156625e+03, 0., 8.1351129150390625e+02, 0.,
+          0., 2.0876420496156625e+03, 1.1219173469543457e+03, 0.,
+          0., 0., 1., 0. ]
+
+P2: !!opencv-matrix
+  rows: 3
+  cols: 4
+  dt: d
+  data: [ 2.0876420496156625e+03, 0., 8.1351129150390625e+02, 0.,
+          0., 2.0876420496156625e+03, 1.5377127075195313e+02, 3.0989883647400967e+05,
+          0., 0., 1., 0. ]
+
+Q: !!opencv-matrix
+  rows: 4
+  cols: 4
+  dt: d
+  data: [ 1., 0., 0., -8.1351129150390625e+02,
+          0., 1., 0., -1.1219173469543457e+03,
+          0., 0., 0.,  2.0876420496156625e+03,
+          0., 0., -6.7365275499856447e-03, 6.5219427147479188e+00 ]
+
+# =============================================================================
+# RGB Camera Intrinsics & Extrinsics (from Prgb.bin, Distort.bin, LC_RT.bin)
+# =============================================================================
+rgb_width: 1600
+rgb_height: 1200
+
+camera_matrix_rgb: !!opencv-matrix
+  rows: 3
+  cols: 3
+  dt: d
+  data: [ 2262.223633, 0., 779.278564,
+          0., 2262.223633, 655.391052,
+          0., 0., 1. ]
+
+dist_coeffs_rgb: !!opencv-matrix
+  rows: 5
+  cols: 1
+  dt: d
+  data: [ 0.017852, 0.285009, 0.000241, -0.000247, -2.051774 ]
+
+R_left_to_rgb: !!opencv-matrix
+  rows: 3
+  cols: 3
+  dt: d
+  data: [  0.999978,  0.005979,  0.002748,
+          -0.006233,  0.994549,  0.104086,
+          -0.002110, -0.104101,  0.994565 ]
+
+T_left_to_rgb: !!opencv-matrix
+  rows: 3
+  cols: 1
+  dt: d
+  data: [ 0.376208, 36.274410, -6.859784 ]

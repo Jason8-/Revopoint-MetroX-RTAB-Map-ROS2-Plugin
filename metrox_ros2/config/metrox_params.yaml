@@ -1,0 +1,53 @@
+metrox_node:
+  ros__parameters:
+    # Operating mode: "full_field" or "laser"
+    scan_mode: "full_field"
+    driver_backend: "v4l2_libusb"   # "v4l2_libusb" or "stub"
+    synthetic_mode: false
+    synthetic_crossed_laser: true
+
+    # Sensor geometry & exposure
+    width: 800
+    height: 600
+    rgb_output_width: 800
+    rgb_output_height: 600
+    exposure_us: 1350
+    gain: 8
+    laser_power: 255
+    target_fps: 15.0
+
+    # Mode 1: Full-Field structured light
+    depth_source: "auto"            # "auto", "onboard", or "stereo_sgbm"
+    depth_encoding: "32FC1"         # "32FC1" (meters) or "16UC1" (millimeters)
+    use_rgb_camera: true
+    register_depth_to_rgb: true
+    clean_depth_edges: true
+    min_depth_m: 0.12
+    max_depth_m: 0.65
+    edge_thresh_m: 0.0035
+    sgbm_num_disparities: 128
+    sgbm_block_size: 5
+    depth_splat_radius: 1
+
+    # Mode 2: Cross / Parallel Blue Laser
+    laser_centerline_method: "zero_flank_centroid"  # "zero_flank_centroid", "steger", or "gaussian_peak"
+    laser_matching_mode: "curve_1to1"               # "curve_1to1" or "epipolar_dp"
+    laser_triangulation_method: "q_matrix"          # "q_matrix" or "triangulate_points"
+    laser_threshold: 22.0
+    laser_min_raw: 30
+    steger_sigma: 1.2
+    steger_hessian_thresh: 2.0
+    max_curve_jump_m: 0.0035
+    detect_markers: true
+    publish_marker_odom: false
+    broadcast_marker_tf: false
+    colorize_laser_cloud: false
+    min_points_per_frame: 10
+
+    # Frame IDs
+    base_frame_id: "metrox_link"
+    rgb_frame_id: "metrox_rgb_optical_frame"
+    depth_frame_id: "metrox_depth_optical_frame"
+    laser_frame_id: "metrox_laser_optical_frame"
+    marker_odom_frame_id: "marker_odom"
+    publish_calibrated_rgb_tf: true

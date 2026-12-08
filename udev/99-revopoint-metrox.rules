@@ -1,0 +1,4 @@
+# Allow non-root users in 'plugdev' or logged-in seat to access Revopoint MetroX HID & UVC interfaces (VID 2207, PID 110c)
+SUBSYSTEM=="usb", ATTR{idVendor}=="2207", ATTR{idProduct}=="110c", MODE="0666", GROUP="plugdev", TAG+="uaccess"
+KERNEL=="hidraw*", ATTRS{idVendor}=="2207", ATTRS{idProduct}=="110c", MODE="0666", GROUP="plugdev", TAG+="uaccess"
+SUBSYSTEM=="video4linux", ATTRS{idVendor}=="2207", ATTRS{idProduct}=="110c", MODE="0666", GROUP="video", TAG+="uaccess"
